@@ -319,6 +319,19 @@ func show_rewarded(placement: String) -> bool:
 	return false
 
 
+## Apple's in-app rating prompt (PopPulseNative → SKStoreReviewController).
+## Apple decides whether it really appears; ReviewRules decides when we ask.
+var review_requests := 0
+
+
+func request_review() -> void:
+	review_requests += 1
+	if _native and _native.has_method("request_review"):
+		_native.request_review()
+	elif OS.is_debug_build():
+		print("[Platform] review prompt (mock)")
+
+
 ## Interstitial at a natural break; the frequency rules decide (US-33).
 ## Resolves true when an ad was actually shown.
 func maybe_show_interstitial(placement: String) -> bool:

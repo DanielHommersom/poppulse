@@ -16,7 +16,7 @@ general/ios/app_id="ca-app-pub-3366446717708247~4912469721"
 [application]
 
 config/name="Pop Pulse"
-config/version="1.0"
+config/version="1.1"
 run/main_scene="res://main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="PopIt"

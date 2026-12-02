@@ -19,7 +19,7 @@ Maak deze **non-consumable** aan (Premium is de enige aankoop) (Features ▸ In-
 
 | `products.json` id | Product ID (ASC) | Ontgrendelt |
 |---|---|---|
-| `premium_unlock` | `com.digitaldiamonds.poppulse.premium` | levels 13–30, volledige Reflex-stats, 5 premium thema's (incl. Galaxy en Ocean), Gem- en Pearl-bubbles, Cosmic- en Deep Sea-geluid, geen ads |
+| `premium_unlock` | `com.digitaldiamonds.poppulse.premium` | levels 51–300, volledige Reflex-stats, 5 premium thema's (incl. Galaxy en Ocean), Gem- en Pearl-bubbles, Cosmic- en Deep Sea-geluid, geen ads |
 
 Zet *Family Sharing* aan; vul review-screenshot en -notitie in.
 

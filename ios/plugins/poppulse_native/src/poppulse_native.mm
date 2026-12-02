@@ -2,6 +2,7 @@
 
 #import <UIKit/UIKit.h>
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
+#import <StoreKit/StoreKit.h>
 
 #include "core/config/engine.h"
 
@@ -23,6 +24,7 @@ void PopPulseNative::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("open_url", "url"), &PopPulseNative::open_url);
 	ClassDB::bind_method(D_METHOD("request_tracking_authorization"), &PopPulseNative::request_tracking_authorization);
 	ClassDB::bind_method(D_METHOD("tracking_status"), &PopPulseNative::tracking_status);
+	ClassDB::bind_method(D_METHOD("request_review"), &PopPulseNative::request_review);
 }
 
 PopPulseNative *PopPulseNative::get_singleton() {
@@ -138,6 +140,19 @@ int PopPulseNative::tracking_status() {
 		return (int)ATTrackingManager.trackingAuthorizationStatus;
 	}
 	return 3;
+}
+
+// Apple decides whether the prompt actually appears (at most 3 times a year,
+// never in TestFlight; in development builds it always shows).
+void PopPulseNative::request_review() {
+	dispatch_async(dispatch_get_main_queue(), ^{
+		for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+			if (scene.activationState == UISceneActivationStateForegroundActive && [scene isKindOfClass:UIWindowScene.class]) {
+				[SKStoreReviewController requestReviewInScene:(UIWindowScene *)scene];
+				return;
+			}
+		}
+	});
 }
 
 PopPulseNative::PopPulseNative() {

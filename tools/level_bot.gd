@@ -1,7 +1,8 @@
 extends Node
 ## Dev-only: plays every Stage level with simulated players to check that
 ## levels are clearable and star thresholds reachable. Headless, sped up:
-##   Godot --headless --path . res://tools/level_bot.tscn -- --test-save [--runs=3]
+##   Godot --headless --path . res://tools/level_bot.tscn -- --test-save [--runs=3] [--ids=31,32] [--out=file]
+## Fastest: add the engine flag --fixed-fps 60 and pass --ids (see gen_levels_300.py).
 ## Writes res://_capture/level_bot.json.
 
 const PROFILES := {
@@ -20,18 +21,27 @@ var _done := false
 
 
 func _ready() -> void:
-	Engine.time_scale = 8.0
 	var runs := 3
+	var ids: Array = range(1, StageLevels.count() + 1)
+	var out := "res://_capture/level_bot.json"
+	# With the engine flag --fixed-fps 60 the game already runs as fast as it can.
+	if not "--fixed-fps" in OS.get_cmdline_args():
+		Engine.time_scale = 8.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--runs="):
 			runs = int(a.get_slice("=", 1))
+		elif a.begins_with("--ids="):
+			ids = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return int(x))
+			Engine.time_scale = 1.0
+		elif a.begins_with("--out="):
+			out = a.get_slice("=", 1)
 	board = Board.new()
 	add_child(board)
 	var report := {}
 	for pname in PROFILES:
 		profile = PROFILES[pname]
 		report[pname] = {}
-		for id in range(1, StageLevels.count() + 1):
+		for id in ids:
 			var rs := []
 			for r in runs:
 				rs.append(await _play(id))
@@ -39,7 +49,7 @@ func _ready() -> void:
 			var wins := rs.filter(func(x): return x.won).size()
 			print("%-8s L%02d wins %d/%d  times %s  mistakes %s" % [pname, id, wins, runs,
 				str(rs.map(func(x): return snappedf(x.time, 0.1))), str(rs.map(func(x): return x.mistakes))])
-	var f := FileAccess.open("res://_capture/level_bot.json", FileAccess.WRITE)
+	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	get_tree().quit()

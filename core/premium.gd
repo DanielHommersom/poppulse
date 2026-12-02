@@ -4,7 +4,7 @@ extends RefCounted
 
 const PRODUCT := "premium_unlock"
 ## Stage levels 1..FREE_STAGE_LEVELS are free; the rest need Premium.
-const FREE_STAGE_LEVELS := 12
+const FREE_STAGE_LEVELS := 50
 
 
 static func active() -> bool:

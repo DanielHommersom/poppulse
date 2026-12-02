@@ -290,6 +290,17 @@ func s_stage_select() -> void:
 	sel._press_scroll = -100
 	sel._on_cell(1)
 	print("after scroll-tap state=", main.state, " open=", sel.visible)
+	# arrows and swipes change the world; a swipe never starts a level
+	await _finger_drag(Vector2(560, 800), Vector2(-320, 10))
+	await wait(0.2)
+	print("after swipe: world=", sel._world, " state=", main.state)
+	await shot("stage_select_world2")
+	sel._flip(1)
+	sel._flip(1)
+	await wait(0.2)
+	await shot("stage_select_world4")
+	sel._flip(-3)
+	await wait(0.2)
 	sel._press_scroll = sel.scroll.scroll_vertical
 	sel._on_cell(3)
 	await wait(0.3)
@@ -485,24 +496,23 @@ func s_sounds() -> void:
 
 func s_premium() -> void:
 	SaveData.section("unlocks").entitlements = {}
-	for i in range(1, 13):
+	for i in range(1, Premium.FREE_STAGE_LEVELS + 1):
 		SaveData.set_stars(i, 2)
 	main.hud.menu._on_card("stage")
 	await wait(0.3)
 	main._on_menu_play()
 	await wait(0.5)
-	main.stage_select.scroll.scroll_vertical = 400
 	await wait(0.2)
 	await shot("premium_stage_locks")
 	main.stage_select._press_scroll = main.stage_select.scroll.scroll_vertical
-	main.stage_select._on_cell(14)
+	main.stage_select._on_cell(Premium.FREE_STAGE_LEVELS + 2)
 	await wait(0.6)
 	print("premium panel open: ", main.premium_panel.visible)
 	await shot("premium_panel")
 	(Platform.store as MockStore).delay = 0.2
 	main.premium_panel._on_buy()
 	await wait(0.6)
-	print("after buy: premium=", Premium.active(), " panel open=", main.premium_panel.visible, " level 14 locked=", Premium.stage_level_locked(14))
+	print("after buy: premium=", Premium.active(), " panel open=", main.premium_panel.visible, " level 300 locked=", Premium.stage_level_locked(300))
 	main.stage_select.open()
 	await wait(0.5)
 	await shot("premium_stage_unlocked")
@@ -838,20 +848,20 @@ func s_att_prompt() -> void:
 
 
 func s_level_trial() -> void:
-	# Rewarded "play this level once": locked level 13 after clearing 1–12.
+	# Rewarded "play this level once": the first locked level after the free ones.
 	SaveData.section("unlocks").entitlements = {}
 	Platform.ads_started = true
-	for i in range(1, 13):
+	for i in range(1, Premium.FREE_STAGE_LEVELS + 1):
 		SaveData.set_stars(i, 2)
 	main.hud.menu._on_card("stage")
 	await wait(0.3)
 	main._on_menu_play()
 	await wait(0.5)
 	main.stage_select._press_scroll = main.stage_select.scroll.scroll_vertical
-	main.stage_select._on_cell(13)
+	main.stage_select._on_cell(Premium.FREE_STAGE_LEVELS + 1)
 	await wait(0.6)
 	await shot("level_trial_offer")
-	main.premium_panel.level_trial_requested.emit(13)
+	main.premium_panel.level_trial_requested.emit(Premium.FREE_STAGE_LEVELS + 1)
 	await wait(4.0)
 	print("after trial: state=", main.state, " stage_level=", main.stage_level, " pass=", main._level_pass)
 	await shot("level_trial_running")
@@ -1004,3 +1014,61 @@ func s_tap_still_works() -> void:
 	var chip: Control = main.theme_picker._row.get_child(2)
 	await _finger_drag(chip.get_global_rect().get_center(), Vector2(4, 0), 2)
 	print("tap (4 px wobble) on chip 3 -> selected=", main.theme_picker._selected.get("id", ""))
+
+
+func s_ads_tip() -> void:
+	# After 5 interstitials the next results screen offers Premium once.
+	SaveData.section("unlocks").entitlements = {}
+	var st := SaveData.section("ads")
+	st.interstitials_shown = 5
+	st.erase("ads_tip_done")
+	print("due before run=", main._ads_tip_due())
+	main.hud.menu._on_card("score")
+	main._on_play()
+	await wait(4.0)
+	main.mode.elapsed = main.mode.get_duration() - 0.02
+	await wait(3.5)
+	print("premium panel open=", main.premium_panel.visible, " tip done=", st.get("ads_tip_done"), " due after=", main._ads_tip_due())
+	await shot("ads_tip")
+
+
+func s_review_prompt() -> void:
+	# Engaged player beats a Score record → rating prompt (mock on desktop).
+	SaveData.section("stats").sessions = 4
+	SaveData.section("achievements").counters.total_runs = 12
+	SaveData.mode_stats("score").played = 3
+	SaveData.mode_stats("score").best = 10
+	SaveData.section("review").clear()
+	for upsell_used in [false, true]:
+		main._upsell_shown = upsell_used  # true: the session's Premium offer was already shown
+		var before := Platform.review_requests
+		main.hud.menu._on_card("score")
+		main._on_play()
+		await wait(4.0)
+		main.mode.score = 5000 * (2 if upsell_used else 1)
+		main.mode.elapsed = main.mode.get_duration() - 0.02
+		await wait(4.0)
+		print("upsell already used=", upsell_used, " new record=", main._last_is_new, " premium panel=", main.premium_panel.visible, " review asked=", Platform.review_requests - before)
+		for m in [main.premium_panel]:
+			if m.visible:
+				m.close()
+		await wait(0.5)
+		main._leave_results(main._enter_idle, "results_to_menu")
+		await wait(1.0)
+
+
+## Biggest boards of the 300 levels on screen: does everything fit?
+func s_stage_big() -> void:
+	SaveData.set_entitlement("premium_unlock", true)
+	for i in range(1, 301):
+		SaveData.set_stars(i, 3)
+	for id in [181, 187, 300]:
+		main.hud.menu._on_card("stage")
+		await wait(0.3)
+		main._play_stage(id)
+		await wait(2.6)
+		await shot("stage_big_%d" % id)
+		main.pause()
+		await wait(0.4)
+		main.pause_overlay._quit()
+		await wait(0.4)

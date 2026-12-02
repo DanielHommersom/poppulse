@@ -7,6 +7,7 @@
 //   open_url(url: String)                  open a URL (settings, privacy policy)
 //   request_tracking_authorization()       App Tracking Transparency prompt (US-31)
 //   tracking_status() -> int               0 not determined, 1 restricted, 2 denied, 3 authorized
+//   request_review()                       Apple's in-app rating prompt (SKStoreReviewController)
 #pragma once
 
 #include "core/object/class_db.h"
@@ -30,6 +31,7 @@ public:
 	void open_url(const String &p_url);
 	void request_tracking_authorization();
 	int tracking_status();
+	void request_review();
 
 	PopPulseNative();
 	~PopPulseNative();

@@ -25,7 +25,7 @@ func _build() -> void:
 	Platform.store.prices_updated.connect(refresh)
 
 
-## `context` = why it opened (record / level12 / locked_item / menu) — picks the headline.
+## `context` = why it opened (record / last_free / locked_item / menu) — picks the headline.
 ## `level_id` > 0: a locked Stage level that may be played once after a video.
 func open_for(context: String, level_id := 0) -> void:
 	_context = context
@@ -40,7 +40,8 @@ func _on_open() -> void:
 	body.add_child(crown)
 	var headline: String = {
 		"record": "New record! Go further with Premium",
-		"level12": "Levels 13–30 are waiting",
+		"ads": "Tired of ads? Remove them forever",
+		"last_free": "Levels %d–%d are waiting" % [Premium.FREE_STAGE_LEVELS + 1, StageLevels.count()],
 		"locked_item": "This is part of Premium",
 	}.get(_context, "Unlock everything, once")
 	var h := UiStyle.label(headline, 32, Color.WHITE, true)

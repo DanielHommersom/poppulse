@@ -17,6 +17,20 @@ static func count() -> int:
 	return (data().get("levels", []) as Array).size()
 
 
+## Worlds of 25 levels: [{name, from, to}], in order.
+static func worlds() -> Array:
+	return data().get("worlds", [])
+
+
+## Index in worlds() of the world a level belongs to.
+static func world_of(id: int) -> int:
+	var w := worlds()
+	for i in w.size():
+		if id <= int(w[i].to):
+			return i
+	return maxi(w.size() - 1, 0)
+
+
 ## Full level definition (defaults + overrides). Empty when the id is unknown.
 static func get_level(id: int) -> Dictionary:
 	for l: Dictionary in data().get("levels", []):

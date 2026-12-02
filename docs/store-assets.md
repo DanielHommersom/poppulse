@@ -6,7 +6,7 @@ Alles wordt gegenereerd door de game zelf, dus na een visuele wijziging opnieuw 
 |---|---|---|
 | App-icoon 1024 + alle iOS-formaten (20–180), zonder alpha | `store/icon/` | `Godot --path . res://tools/store_assets.tscn -- --test-save --fresh` |
 | Launch images (@2x, @3x) = het eerste frame van de game (achtergrond-shader zonder UI) | `store/launch/` | idem |
-| Screenshots 6,9" iPhone (1320×2868) en 13" iPad (2064×2752): menu, combo, resultaat, levels, thema's | `store/screenshots/` | idem |
+| Screenshots 6,9" iPhone (1320×2868) en 13" iPad (2064×2752): 7 schermen met kop, Engels en Nederlands | `store/screenshots/en/`, `nl/` | idem, of alleen deze met `--only=shots` (+ `--store-shot`) |
 | App preview 886×1920, H.264, ~24 s combo-run | `store/preview/app_preview_886x1920.mp4` | zie hieronder |
 
 ## Launch screen

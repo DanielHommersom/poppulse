@@ -133,3 +133,16 @@ The game and its content are the same in all regions. The only differences: Goog
 5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
 Not applicable. Pop Pulse is not in a regulated industry and contains no protected third-party material; all artwork, sounds, levels and the name are original works of Digital Diamonds. Ads are delivered by Google AdMob under our AdMob agreement.
 ```
+
+## Versie 1.0.1
+
+**Marketing URL** (nodig voor AdMob app-ads.txt-verificatie): `https://danielhommersom.github.io/`
+
+**What's New in This Version**
+```
+- Smoother scrolling in Settings and Style
+- A 24-hour style trial now ends on time, even if the game stays open
+- Small polish and stability improvements
+Thanks for playing Pop Pulse!
+```
+

@@ -50,7 +50,15 @@ Settings ▸ PRIVACY & LEGAL ▸ **CHANGE AD CONSENT** opent Google's privacy-op
 | `continue` | resultaat (normaal potje) | doorspelen |
 | `daily_retry` | resultaat (Daily) | extra officiële poging |
 | `style_trial` | Style ▸ premium thema / bubble / geluid | 24 uur gebruiken (`unlocks.trials`, sleutel `id` of `kind:id`) |
-| `level_trial` | Premium-scherm bij een vergrendeld level (13–30, alleen als het via voortgang bereikbaar is) | dat level 1× spelen; RETRY/NEXT daarna gaan weer via het slot |
+| `level_trial` | Premium-scherm bij een vergrendeld level (51–300, alleen als het via voortgang bereikbaar is) | dat level 1× spelen; RETRY/NEXT daarna gaan weer via het slot |
 
 Verlopen trials vallen bij de volgende start terug op de standaard (thema Neon, bubble Round, geluid Classic).
+
+## Premium-tip na interstitials (1.0.1)
+
+Na de **5e interstitial** (teller `ads.interstitials_shown`) toont het eerstvolgende resultaatscherm één keer het Premium-scherm met "Tired of ads? Remove them forever" (`ads.ads_tip_done`). Telt als de upsell van die sessie.
+
+## Review-vraag (1.0.1)
+
+Apple's beoordelingsvenster (`PopPulseNative.request_review` → `SKStoreReviewController`) bij een blij moment: nieuw record (niet het 1e potje van een modus), 3 sterren op een level of een Daily-streakmijlpaal. Regels in `core/review_rules.gd`: vanaf de 3e sessie en 10 potjes, niet in dezelfde pauze als een Premium-aanbod of rewarded video, en hooguit eens per 120 dagen (`review.last_asked`). Apple toont hem zelf maximaal 3× per jaar, nooit in TestFlight; in een development-build altijd.
 

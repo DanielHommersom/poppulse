@@ -40,8 +40,24 @@ func _ready() -> void:
 	var t := get_theme(saved)
 	# An expired 24 h trial (or a refunded pack) falls back to the default.
 	apply(saved if t and is_available(t) else "neon", false)
+	previewing = false  # a startup fallback is not a preview
 	var d := str(SaveData.get_setting("design"))
 	apply_design(d if get_design(d).size() > 0 and item_available("design", get_design(d)) else "round", false)
+
+
+## Re-checks the active theme / bubble style / sound pack: a 24 h trial can run
+## out while the app stays open in the background. main.gd calls this when the
+## app comes back to the foreground and when returning to the menu (never while
+## the style sheet shows a preview).
+func revalidate() -> void:
+	if previewing:
+		return
+	if current and not is_available(current):
+		apply("neon", false)
+		previewing = false
+	if not design.is_empty() and not item_available("design", design):
+		apply_design("round", false)
+	Sfx._sync_pack()
 
 
 func get_theme(id: String) -> ThemeData:

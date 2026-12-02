@@ -7,7 +7,7 @@ deinitialization="poppulse_native_deinit"
 [dependencies]
 linked=[]
 embedded=[]
-system=["UIKit.framework", "AppTrackingTransparency.framework"]
+system=["UIKit.framework", "AppTrackingTransparency.framework", "StoreKit.framework"]
 capabilities=[]
 files=[]
 linker_flags=[]

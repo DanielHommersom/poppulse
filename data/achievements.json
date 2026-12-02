@@ -14,8 +14,11 @@
     { "id": "memory_8", "name": "Good Memory", "desc": "Repeat a pattern of 8", "icon": "brain", "stat": "memory_best", "goal": 8 },
     { "id": "memory_12", "name": "Photographic", "desc": "Repeat a pattern of 12", "icon": "brain", "stat": "memory_best", "goal": 12 },
     { "id": "stage_10", "name": "Getting There", "desc": "Clear Stage level 10", "icon": "stages", "stat": "stage_cleared", "goal": 10 },
-    { "id": "stage_30", "name": "Stage Hero", "desc": "Clear all 30 Stage levels", "icon": "stages", "stat": "stage_cleared", "goal": 30 },
-    { "id": "stage_stars", "name": "Perfectionist", "desc": "Get 3 stars on all 30 levels", "icon": "star", "stat": "stage_three_stars", "goal": 30 },
+    { "id": "stage_30", "name": "Stage Hero", "desc": "Clear Stage level 30", "icon": "stages", "stat": "stage_cleared", "goal": 30 },
+    { "id": "stage_50", "name": "Going Places", "desc": "Clear Stage level 50", "icon": "stages", "stat": "stage_cleared", "goal": 50 },
+    { "id": "stage_150", "name": "Halfway Hero", "desc": "Clear Stage level 150", "icon": "stages", "stat": "stage_cleared", "goal": 150 },
+    { "id": "stage_300", "name": "Pulse Legend", "desc": "Clear all 300 Stage levels", "icon": "crown", "stat": "stage_cleared", "goal": 300 },
+    { "id": "stage_stars", "name": "Perfectionist", "desc": "Get 3 stars on 30 levels", "icon": "star", "stat": "stage_three_stars", "goal": 30 },
     { "id": "daily_first", "name": "Daily Habit", "desc": "Complete a Daily Challenge", "icon": "calendar", "stat": "daily_count", "goal": 1 },
     { "id": "streak_7", "name": "On Fire", "desc": "Reach a 7-day streak", "icon": "flame", "stat": "streak_best", "goal": 7 },
     { "id": "streak_30", "name": "Unstoppable", "desc": "Reach a 30-day streak", "icon": "flame", "stat": "streak_best", "goal": 30 }

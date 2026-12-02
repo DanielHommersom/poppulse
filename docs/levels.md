@@ -63,3 +63,22 @@ Opnieuw meten na het aanpassen van levels:
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . res://tools/level_bot.tscn -- --test-save --runs=5
 ```
+
+## Levels 31–300
+
+Gegenereerd en gebalanceerd met `tools/gen_levels_300.py` (12 werelden van 25; 1–30 blijven zoals ze zijn, zodat spelers hun sterren houden). Per level 20 potjes per bot. Levels 1–50 zijn gratis (`Premium.FREE_STAGE_LEVELS`).
+
+| Wereld | Levels | Casual gehaald | Skilled gehaald |
+|---|---|---|---|
+| First Light | 1–25 | 97 % | 100 % |
+| Neon Nights | 26–50 | 97 % | 100 % |
+| Pair Parade | 51–75 | 99 % | 100 % |
+| Fast Fade | 76–100 | 98 % | 100 % |
+| Trap Garden | 101–125 | 95 % | 100 % |
+| Pattern Path | 126–150 | 97 % | 100 % |
+| Triple Time | 151–175 | 89 % | 100 % |
+| Big Board | 176–200 | 95 % | 100 % |
+| Pulse Waves | 201–225 | 93 % | 100 % |
+| Steel Nerves | 226–250 | 89 % | 99 % |
+| Marathon | 251–275 | 93 % | 100 % |
+| Grand Pulse | 276–300 | 85 % | 100 % |

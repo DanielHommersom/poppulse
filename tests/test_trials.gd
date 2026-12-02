@@ -34,3 +34,25 @@ func test_expired_pack_falls_back() -> void:
 	eq(Sfx.pack_id, "classic", "an expired premium pack is not used")
 	SaveData.set_setting("sound_pack", "classic")
 	SaveData.set_setting("sound_follows_theme", true)
+
+
+func test_expiry_while_running() -> void:
+	SaveData.section("unlocks").entitlements = {}
+	_trials().clear()
+	var now := int(Time.get_unix_time_from_system())
+	_trials()[ThemeManager.trial_key("theme", "galaxy")] = now + 3600
+	_trials()[ThemeManager.trial_key("design", "gem")] = now + 3600
+	ThemeManager.apply("galaxy", true)
+	ThemeManager.apply_design("gem", true)
+	ThemeManager.revalidate()
+	eq(ThemeManager.current.id, "galaxy", "active trial theme stays")
+	eq(str(ThemeManager.design.id), "gem", "active trial bubble stays")
+	_trials()[ThemeManager.trial_key("theme", "galaxy")] = now - 1
+	_trials()[ThemeManager.trial_key("design", "gem")] = now - 1
+	ThemeManager.revalidate()
+	eq(ThemeManager.current.id, "neon", "expired theme falls back without a restart")
+	eq(str(ThemeManager.design.id), "round", "expired bubble falls back without a restart")
+	check(not ThemeManager.previewing, "fallback is not a preview")
+	ThemeManager.apply("neon", true)
+	ThemeManager.apply_design("round", true)
+	_trials().clear()

@@ -35,6 +35,8 @@ var event_panel: EventPanel
 var event_run := {}
 ## US-29: at most one unsolicited upsell per session.
 var _upsell_shown := false
+## An upsell was offered on the current results screen (no review prompt then).
+var _upsell_break := false
 
 var _bg_mat: ShaderMaterial
 var _shake := 0.0
@@ -321,6 +323,14 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			if auto_pause and (state == GameState.PLAYING or state == GameState.COUNTDOWN):
 				pause()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_revalidate_style()
+
+
+## A 24 h style trial may have expired while the app was in the background.
+func _revalidate_style() -> void:
+	if theme_picker and not theme_picker.visible and state != GameState.PLAYING and state != GameState.COUNTDOWN:
+		ThemeManager.revalidate()
 
 
 ## Android back button (US-42): closes what's on top, pauses a run, leaves
@@ -373,6 +383,7 @@ func _process(delta: float) -> void:
 
 func _enter_idle() -> void:
 	_refresh_event_button()
+	_revalidate_style()
 	if not daily.is_empty() or not event_run.is_empty():
 		# Leave the challenge's tweaked config behind: back to the player's mode.
 		daily = {}
@@ -594,8 +605,10 @@ func _leave_results(next: Callable, placement: String) -> void:
 	if AdRules.may_show(cfg, st, ctx) and await Platform.maybe_show_interstitial(placement):
 		st.runs_since = 0
 		st.last_shown = ctx.now
+		st.interstitials_shown = int(st.get("interstitials_shown", 0)) + 1
 		SaveData.mark_dirty()
 	_rewarded_this_break = false
+	_upsell_break = false
 	next.call()
 	_leaving_results = false
 
@@ -693,16 +706,57 @@ func open_premium(context := "menu", level_id := 0) -> void:
 	premium_panel.open_for(context, level_id if level_id > 0 and StageLevels.is_unlocked(level_id) else 0)
 
 
-## Unsolicited offer after a record or level 12: never mid-run, never at start,
+## Unsolicited offer after a record or the last free level: never mid-run, never at start,
 ## never for Premium owners, and at most once per session.
 func _maybe_upsell(context: String) -> void:
 	if Premium.active() or _upsell_shown or Platform.product("premium_unlock").is_empty():
 		return
 	_upsell_shown = true
+	_upsell_break = true
 	await get_tree().create_timer(1.3).timeout
 	if state != GameState.RESULTS or _modal_open():
 		return
 	premium_panel.open_for(context)
+	if context == "ads":
+		SaveData.section("ads").ads_tip_done = true
+		SaveData.mark_dirty()
+
+
+## Rating prompt at a happy moment (core/review_rules.gd): a beaten record,
+## three stars on a level, or a Daily streak milestone.
+func _maybe_ask_review(results: Dictionary, is_new: bool) -> void:
+	var happy := (is_new and int(SaveData.mode_stats(mode.mode_id).played) > 1) \
+		or (mode.mode_id == "stage" and int(results.get("stars", 0)) >= 3) \
+		or bool(daily.get("milestone", false))
+	var st := SaveData.section("review")
+	var now := int(Time.get_unix_time_from_system())
+	var ctx := {
+		"sessions": int(SaveData.section("stats").sessions),
+		"total_runs": Achievements.counter("total_runs"),
+		"happy": happy,
+		"premium_upsell": _upsell_break,
+		"rewarded": _rewarded_this_break,
+		"now": now,
+	}
+	if not ReviewRules.may_ask(st, ctx):
+		return
+	await get_tree().create_timer(1.6).timeout  # let the results land first
+	if state != GameState.RESULTS or _modal_open():
+		return
+	st.last_asked = now
+	st.asked = int(st.get("asked", 0)) + 1
+	SaveData.mark_dirty()
+	Platform.request_review()
+
+
+## "Tired of ads?" — offered once ever, after the player has seen 5 interstitials.
+const ADS_TIP_AFTER := 5
+
+
+func _ads_tip_due() -> bool:
+	var st := SaveData.section("ads")
+	return not Premium.active() and not bool(st.get("ads_tip_done", false)) \
+		and int(st.get("interstitials_shown", 0)) >= ADS_TIP_AFTER
 
 
 
@@ -1069,12 +1123,16 @@ func _on_finished(results: Dictionary) -> void:
 	_last_results = results
 	_last_is_new = is_new
 	hud.show_results(_decorate_results(_results_spec(results, is_new)))
-	# Upsell moments (US-29): a beaten record (not the very first run) or clearing level 12.
-	if daily.is_empty() and event_run.is_empty():
+	# Upsell moments (US-29): once ever after the 5th interstitial ("tired of
+	# ads?"), a beaten record (not the very first run) or clearing the last free level.
+	if _ads_tip_due():
+		_maybe_upsell("ads")
+	elif daily.is_empty() and event_run.is_empty():
 		if mode.mode_id == "stage" and bool(results.get("won", false)) and int(results.level_id) == Premium.FREE_STAGE_LEVELS:
-			_maybe_upsell("level12")
+			_maybe_upsell("last_free")
 		elif is_new and int(SaveData.mode_stats(mode.mode_id).played) > 1:
 			_maybe_upsell("record")
+	_maybe_ask_review(results, is_new)
 
 
 func _decorate_results(spec: Dictionary) -> Dictionary:
@@ -1156,7 +1214,7 @@ func _stage_results_spec(r: Dictionary, is_new: bool) -> Dictionary:
 		"links": [],
 	}
 	if has_next and Premium.stage_level_locked(lvl + 1):
-		spec.primary = ["NEXT LEVEL  ♛", open_premium.bind("level12", lvl + 1)]
+		spec.primary = ["NEXT LEVEL  ♛", open_premium.bind("last_free", lvl + 1)]
 		spec.links.append(["RETRY", UiStyle.CYAN, _play_stage.bind(lvl)])
 	elif has_next:
 		spec.primary = ["NEXT LEVEL", _play_stage.bind(lvl + 1)]
