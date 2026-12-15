@@ -139,7 +139,7 @@ const SHOTS := ["score", "stages", "reflex", "memory", "party", "daily", "style"
 const CAPTIONS := {
 	"en": {
 		"score": ["HOW FAST\nARE YOU?", "Pop the bubbles before they fade"],
-		"stages": ["300 LEVELS", "50 free  ·  250 more with Premium"],
+		"stages": ["300 LEVELS", "12 worlds  ·  3 stars on every level"],
 		"reflex": ["TEST YOUR\nREACTION TIME", "Measured in milliseconds"],
 		"memory": ["REMEMBER\nTHE PATTERN", "One more step every round"],
 		"party": ["PASS & PLAY", "2–4 players, one device"],
@@ -148,7 +148,7 @@ const CAPTIONS := {
 	},
 	"nl": {
 		"score": ["HOE SNEL\nBEN JIJ?", "Pop de bubbels voor ze doven"],
-		"stages": ["300 LEVELS", "50 gratis  ·  250 extra met Premium"],
+		"stages": ["300 LEVELS", "12 werelden  ·  3 sterren per level"],
 		"reflex": ["TEST JE\nREACTIETIJD", "Gemeten in milliseconden"],
 		"memory": ["ONTHOUD\nHET PATROON", "Elke ronde één stap langer"],
 		"party": ["SAMEN SPELEN", "2–4 spelers, één toestel"],
@@ -528,7 +528,7 @@ func _landscape_text(vp: SubViewport, spec: Dictionary) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = fs * 0.18
 	v.add_child(gap)
-	var sub := "50 free. 250 more\nwith Premium." if spec.sub_lines else "50 free. 250 more with Premium."
+	var sub := "12 worlds. 3 stars\non every level." if spec.sub_lines else "12 worlds. 3 stars on every level."
 	var s := UiStyle.label(sub, spec.sub, Color(0.62, 0.95, 1.0), true, HORIZONTAL_ALIGNMENT_LEFT)
 	v.add_child(s)
 
