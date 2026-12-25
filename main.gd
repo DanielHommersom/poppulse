@@ -100,10 +100,6 @@ func _ready() -> void:
 	premium_panel = PremiumPanel.new()
 	ui.add_child(premium_panel)
 	premium_panel.level_trial_requested.connect(_rewarded_level_trial)
-	var att_prompt := AttPrompt.new()
-	ui.add_child(att_prompt)
-	Platform.tracking_explainer_requested.connect(att_prompt.open)
-	att_prompt.continued.connect(func() -> void: Platform.tracking_explainer_closed.emit())
 	event_panel = EventPanel.new()
 	ui.add_child(event_panel)
 	event_panel.challenge_chosen.connect(start_event_challenge)
@@ -187,10 +183,9 @@ func _play_splashes() -> void:
 	add_child(splash)
 
 
-## Fresh install: ad consent, our explainer and Apple's tracking prompt right
-## after the intro (before any ad loads), then the event toast.
+## After the intro: start the ads SDK (no prompts), then the event toast.
 func _after_splash() -> void:
-	await Platform.start_ads()
+	Platform.start_ads()
 	_announce_event()
 
 

@@ -6,8 +6,8 @@ Alle native code zit achter `autoload/platform.gd`. Iedere plugin is optioneel: 
 |---|---|---|
 | `PopPulseNative` | eigen plugin, `poppulse_native/src/` | haptics (US-02), share sheet (US-20), Reduce Motion (US-36), open_url |
 | `GodotxRevenueCat` | [godot-x/revenue-cat](https://github.com/godot-x) 2.5.0 (`addons/godotx_revenue_cat`, `revenue_cat/`) | Premium-aankoop + restore (US-28) — zie `docs/storekit.md` |
-| `GodotxATT` | [godot-x/att](https://github.com/godot-x) 3.0.0 (`addons/godotx_att`, `att/`) | Apple's tracking-vraag (US-31) |
-| `PoingGodotAdMob` | [Poing Studios godot-admob](https://github.com/poingstudios/godot-admob) v5.1 (`addons/admob`, libs in `addons/admob/ios/bin`) | ads + UMP-consent (US-31) — zie `docs/ads.md` |
+| `GodotxATT` | [godot-x/att](https://github.com/godot-x) 3.0.0 (`addons/godotx_att`, `att/`) | **uitgeschakeld** sinds 1.1.1 (geen tracking, zie `docs/ads.md`) |
+| `PoingGodotAdMob` | [Poing Studios godot-admob](https://github.com/poingstudios/godot-admob) v5.1 (`addons/admob`, libs in `addons/admob/ios/bin`) | ads (US-31) — zie `docs/ads.md` |
 
 ## PopPulseNative bouwen
 

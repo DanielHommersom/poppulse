@@ -97,7 +97,6 @@ func _setup_monetization() -> void:
 	store.restore_finished.connect(func(n: int) -> void: restore_completed.emit(n))
 	ads = _make_ads()
 	SaveData.session_gap_s = int(AdConfig.load_rules().session_gap_seconds)
-	_resume_ads.call_deferred()
 	if not "--test-save" in OS.get_cmdline_user_args():
 		_fetch_ad_config.call_deferred()
 
@@ -139,115 +138,32 @@ func _make_ads() -> AdsBackend:
 	return MockAds.new(self)
 
 
-# --- Consent: UMP → ATT → ads (US-31) ---------------------------------------------
-# Order: (1) Google UMP consent form — shown by Google only in the EEA / UK,
-# right after the splash on a fresh install; (2) Apple's ATT prompt; (3) the
-# ads SDK starts, personalised only if both said yes. Never for Premium.
-
-signal ads_initialized(personalized: bool)
+# --- Ads without tracking -----------------------------------------------------------
+# Pop Pulse is rated 4+ and children play it, so every ad request is marked
+# child-directed (AdMobAds.child_safe_configuration). There is no ATT prompt and
+# no consent form: nothing is personalised, for anyone. Never for Premium.
 
 var ads_started := false
 
 
-func _ads_state() -> Dictionary:
-	var a := SaveData.section("ads")
-	if not a.has("consent_done"):
-		a.consent_done = false
-		a.personalized = false
-	return a
-
-
-## On launch: players who already went through consent get ads right away.
-func _resume_ads() -> void:
-	if bool(_ads_state().consent_done):
-		start_ads()
-
-
-## Consent → our explainer → Apple ATT → ads, once per launch. On a fresh
-## install main.gd calls it right after the splash screens (as in NeonSolitaire),
-## so the tracking prompt always appears before any ad is requested; on later
-## launches _resume_ads starts the SDK silently with the stored choice.
+## Starts the ads SDK, once per launch: main.gd calls it after the splash.
 func start_ads() -> void:
 	if ads_started or ads_disabled():
 		return
 	ads_started = true
-	var st := _ads_state()
-	var consent := "obtained"
-	if ads is AdMobAds:
-		consent = await (ads as AdMobAds).request_consent()
-	var tracking := await _request_tracking()
-	st.consent_done = true
-	st.consent = consent
-	st.att = tracking
-	st.personalized = consent in ["obtained", "not_required"] and tracking in ["authorized", "via_ump"]
-	SaveData.mark_dirty()
-	if ads_disabled():  # bought Premium meanwhile
+	_forget_old_consent()
+	ads.initialize()
+
+
+## Versions up to 1.1 asked for ad consent and tracking; drop those answers.
+func _forget_old_consent() -> void:
+	var st := SaveData.section("ads")
+	if not st.has("consent_done"):
 		return
-	ads.initialize(bool(st.personalized))
-	ads_initialized.emit(bool(st.personalized))
-
-
-## Apple ATT, after consent. Denied / restricted → non-personalised ads.
-## Asks the UI for the in-game explanation before Apple's dialog; main.gd
-## shows AttPrompt and answers with tracking_explainer_closed.
-signal tracking_explainer_requested
-signal tracking_explainer_closed
-
-const ATT_SINGLETON := "GodotxATT"
-
-
-func _request_tracking() -> String:
-	if Engine.has_singleton(ATT_SINGLETON):
-		var att := Engine.get_singleton(ATT_SINGLETON)
-		if int(att.get_status()) == 0:  # not determined yet → explain, then ask
-			if tracking_explainer_requested.get_connections().size() > 0:
-				tracking_explainer_requested.emit()
-				await tracking_explainer_closed
-			att.request_permission()
-			var until := Time.get_ticks_msec() + 120000
-			while int(att.get_status()) == 0 and Time.get_ticks_msec() < until:
-				await get_tree().create_timer(0.25).timeout
-		return ["not_determined", "restricted", "denied", "authorized"][clampi(int(att.get_status()), 0, 3)]
-	if ads is AdMobAds:
-		# Google's UMP already showed Apple's prompt (IDFA explainer message in
-		# AdMob ▸ Privacy & messaging); the Ads SDK reads the ATT answer itself.
-		return "via_ump"
-	if not (_native and _native.has_method("request_tracking_authorization")):
-		return "authorized" if not OS.has_feature("ios") else "unavailable"
-	if int(_native.tracking_status()) == 0:
-		_native.request_tracking_authorization()
-		var until := Time.get_ticks_msec() + 60000
-		while int(_native.tracking_status()) == 0 and Time.get_ticks_msec() < until:
-			await get_tree().create_timer(0.25).timeout
-	return ["not_determined", "restricted", "denied", "authorized"][clampi(int(_native.tracking_status()), 0, 3)]
-
-
-## Settings ▸ "Ad privacy": reopen Google's consent options.
-## Settings shows "Change ad consent" only where Google's form can appear:
-## a free player whose consent flow has run and who lives in a region that
-## requires it. Debug/desktop builds always show it (mock) for testing.
-func ad_privacy_options_available() -> bool:
-	if ads_disabled() or not bool(_ads_state().consent_done):
-		return false
-	if ads is AdMobAds:
-		return ads_started and (ads as AdMobAds).privacy_options_required()
-	return OS.is_debug_build()
-
-
-## Opens Google's privacy options and applies the new choice right away
-## (the Ads SDK also reads the updated TCF string itself).
-func show_ad_privacy_options() -> void:
-	var st := _ads_state()
-	var consent := str(st.get("consent", "obtained"))
-	if ads is AdMobAds:
-		consent = await (ads as AdMobAds).show_privacy_options()
-	elif OS.is_debug_build():
-		print("[Platform] ad privacy options (mock)")
-	st.consent = consent
-	st.personalized = consent in ["obtained", "not_required"] and str(st.get("att", "")) in ["authorized", "via_ump"]
+	for key in ["consent_done", "consent", "att", "personalized"]:
+		st.erase(key)
 	SaveData.mark_dirty()
-	if ads:
-		ads.set_personalized(bool(st.personalized))
+	ads.reset_consent()
 
 
 func products() -> Array:

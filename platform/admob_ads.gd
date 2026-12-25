@@ -4,10 +4,9 @@ extends AdsBackend
 ## libraries in addons/admob/ios/bin, Godot 4.4–4.7.2). Only used on a device
 ## where the native plugin is present; desktop / debug use MockAds.
 ##
-## Consent: Google's User Messaging Platform (UMP) shows the GDPR/TCF form
-## where required. Apple's tracking prompt is NOT done here: Platform shows
-## our own explainer + the GodotxATT request afterwards (keep AdMob's "IDFA
-## explainer" message unpublished). Ad units: data/ads.json (test units in debug).
+## Children play this game (4+), so all requests are child-directed, rated G and
+## non-personalised; no advertising identifier is used and nothing asks for
+## tracking or consent. Ad units: data/ads.json (test units in debug).
 
 const SINGLETON := "PoingGodotAdMob"
 
@@ -16,7 +15,6 @@ var _units := {}
 ## "rewarded.placements"), so AdMob reports per button. Empty / missing → the
 ## shared rewarded unit. Debug builds always use Google's test unit.
 var _placement_units := {}
-var _personalized := false
 ## Loaded rewarded ad per ad unit id.
 var _rewarded := {}
 var _interstitial: InterstitialAd
@@ -55,8 +53,7 @@ func rewarded_units() -> Array:
 	return out
 
 
-func initialize(personalized: bool) -> void:
-	_personalized = personalized
+func initialize() -> void:
 	if _initialized:
 		return
 	_initialized = true
@@ -65,17 +62,29 @@ func initialize(personalized: bool) -> void:
 		for unit in rewarded_units():
 			_load_rewarded(unit)
 		_load_interstitial()
+	# Before initialize(), so it applies to every request.
+	MobileAds.set_request_configuration(child_safe_configuration())
+	MobileAds.set_publisher_first_party_id_enabled(false)
 	MobileAds.initialize(listener)
 
 
-func set_personalized(personalized: bool) -> void:
-	_personalized = personalized
+## Google's child treatment: no personalised ads or remarketing, no IDFA, no
+## third-party ad vendors; only ads suitable for all ages.
+static func child_safe_configuration() -> RequestConfiguration:
+	var c := RequestConfiguration.new()
+	c.tag_for_child_directed_treatment = RequestConfiguration.TagForChildDirectedTreatment.TRUE
+	c.tag_for_under_age_of_consent = RequestConfiguration.TagForUnderAgeOfConsent.TRUE
+	c.max_ad_content_rating = RequestConfiguration.MAX_AD_CONTENT_RATING_G
+	return c
+
+
+func reset_consent() -> void:
+	UserMessagingPlatform.consent_information.reset()
 
 
 func _request() -> AdRequest:
 	var req := AdRequest.new()
-	if not _personalized:
-		req.extras = {"npa": "1"}  # non-personalised ads when consent was refused
+	req.extras = {"npa": "1"}  # never personalised
 	return req
 
 
@@ -159,56 +168,3 @@ func show_interstitial(placement: String) -> void:
 		ad.destroy()
 		_load_interstitial()
 	ad.show()
-
-
-# --- Consent (UMP) + App Tracking Transparency ----------------------------------------
-
-## Runs Google's UMP flow; where required it shows the GDPR form.
-## Resolves to "obtained" | "not_required" | "denied" | "error".
-func request_consent() -> String:
-	var info := UserMessagingPlatform.consent_information
-	var done := [""]
-	info.update(ConsentRequestParameters.new(),
-		func() -> void: done[0] = "updated",
-		func(_e: FormError) -> void: done[0] = "error")
-	while done[0] == "":
-		await Engine.get_main_loop().process_frame
-	if done[0] == "error":
-		return "error"
-	if info.get_is_consent_form_available() and info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED:
-		done[0] = ""
-		UserMessagingPlatform.load_consent_form(
-			func(form: ConsentForm) -> void:
-				form.show(func(_e: FormError) -> void: done[0] = "shown"),
-			func(_e: FormError) -> void: done[0] = "shown")
-		while done[0] == "":
-			await Engine.get_main_loop().process_frame
-	match info.get_consent_status():
-		ConsentInformation.ConsentStatus.OBTAINED:
-			return "obtained"
-		ConsentInformation.ConsentStatus.NOT_REQUIRED:
-			return "not_required"
-	return "denied"
-
-
-## True when UMP says the player must be able to revisit consent (EEA, UK,
-## Switzerland, regulated US states). Known after request_consent() ran this
-## session; elsewhere Google's form would simply not appear.
-func privacy_options_required() -> bool:
-	return UserMessagingPlatform.consent_information.get_privacy_options_requirement_status() \
-		== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-
-
-## Settings ▸ "Change ad consent": Google's privacy options form. Resolves
-## to the consent status after the form closes (same values as request_consent).
-func show_privacy_options() -> String:
-	var done := [false]
-	UserMessagingPlatform.show_privacy_options_form(func(_e: FormError) -> void: done[0] = true)
-	while not done[0]:
-		await Engine.get_main_loop().process_frame
-	match UserMessagingPlatform.consent_information.get_consent_status():
-		ConsentInformation.ConsentStatus.OBTAINED:
-			return "obtained"
-		ConsentInformation.ConsentStatus.NOT_REQUIRED:
-			return "not_required"
-	return "denied"

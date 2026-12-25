@@ -1,6 +1,6 @@
-# Advertenties, consent en ATT
+# Advertenties (zonder tracking)
 
-Alles zit achter `Platform` (`autoload/platform.gd`): `can_show_rewarded`, `show_rewarded`, `maybe_show_interstitial`, `start_ads`, `show_ad_privacy_options`. Backend op een toestel: `platform/admob_ads.gd`; desktop / zonder native plugin: `platform/mock_ads.gd`.
+Alles zit achter `Platform` (`autoload/platform.gd`): `can_show_rewarded`, `show_rewarded`, `maybe_show_interstitial`, `start_ads`. Backend op een toestel: `platform/admob_ads.gd`; desktop / zonder native plugin: `platform/mock_ads.gd`.
 
 ## Plugin (geïnstalleerd)
 
@@ -17,25 +17,20 @@ Alles zit achter `Platform` (`autoload/platform.gd`): `can_show_rewarded`, `show
 
 Elke rewarded-knop heeft een eigen unit (`rewarded.placements`), allemaal van het type **Rewarded** in AdMob: `continue` `…/9050703824`, `daily_retry` `…/2012175262`, `level_trial` `…/4063944337`, `style_trial` `…/2207937186`. De oude units "Rewarded - …" (`…/6999653961`, `…/2619369913`, `…/1747327283`, `…/3713968896`) waren per ongeluk als Interstitial aangemaakt; versies t/m 1.1 (build 6) gebruiken ze nog, dus pas verwijderen als die versies uit gebruik zijn.
 
-## Volgorde bij de eerste keer
+## Geen tracking, geschikt voor kinderen (vanaf 1.1.1 build 8)
 
-1. Direct na de splashscreens bij de **eerste start** (zoals NeonSolitaire), vóórdat er een advertentie geladen wordt. Zo ziet ook een App Store-reviewer de tracking-vraag meteen.
-2. **Google UMP** (`AdMobAds.request_consent`): het GDPR/TCF-formulier waar dat nodig is (EER/VK).
-3. **Eigen uitleg** (`ui/att_prompt.gd`, "Keep Pop Pulse free" → CONTINUE), daarna **Apple's tracking-vraag (ATT)** via de godot-x/att-plugin (singleton `GodotxATT`). De tekst in Apple's venster is `NSUserTrackingUsageDescription` in de export-preset. Is de status al bepaald (of beperkt), dan verschijnt geen van beide.
-4. De Ads-SDK start. Gepersonaliseerd alleen met GDPR-toestemming (of niet vereist) **én** ATT "authorized"; anders `npa=1`.
-5. Status in `SaveData.ads`. Volgende starts: direct door (UMP ververst de status stil).
+Pop Pulse is 4+ en wordt ook door kinderen gespeeld. Daarom geldt voor **alle** spelers:
 
-Premium → de SDK wordt nooit gestart en er worden nooit ads geladen of getoond.
+- `AdMobAds.child_safe_configuration()` markeert elke aanvraag als kindgericht (`tag_for_child_directed_treatment` en `tag_for_under_age_of_consent`), met maximaal contentrating **G**. Google personaliseert dan niet en krijgt geen IDFA. Dit wordt gezet vóór `MobileAds.initialize`.
+- `npa=1` op elke aanvraag; Googles publisher first-party ID staat uit.
+- Geen ATT-vraag, geen eigen uitlegscherm, geen UMP-formulier en geen knop CHANGE AD CONSENT. `GodotxATT` staat uit in de presets en `NSUserTrackingUsageDescription` is weg.
+- Eerder gegeven antwoorden (t/m 1.1) worden bij de eerste start gewist (`Platform._forget_old_consent`).
 
-## AdMob ▸ Privacy & messaging (verplicht)
+De SDK start na de splash (`Platform.start_ads`). Premium → de SDK wordt nooit gestart.
 
-1. **European regulations** (GDPR): bericht maken voor Pop Pulse, talen EN + NL, met "Do not consent", publiceren.
-2. **IDFA explainer**: **niet** publiceren. De app toont zelf de uitleg en Apple's ATT-vraag; met dit bericht erbij krijgt de speler twee uitlegschermen.
-3. **US state regulations**: bericht maken en publiceren.
+Zonder toestemmingsformulier komen in de EER/VK alleen **limited ads** in aanmerking. Laat in AdMob ▸ Privacy & messaging ▸ European regulations *Programmatic limited ads* aan staan (standaard aan). De bestaande berichten daar pas verwijderen als versies t/m 1.1 uit gebruik zijn; **IDFA explainer** niet publiceren.
 
-## Instelling
-
-Settings ▸ PRIVACY & LEGAL ▸ **CHANGE AD CONSENT** opent Google's privacy-opties. De knop staat er alleen als: geen Premium, de consent-flow heeft gedraaid (na de splash bij de eerste start) én UMP zegt dat privacy-opties verplicht zijn (`privacy_options_requirement_status == REQUIRED`: EER/VK/CH, gereguleerde US-staten). Elders zou Google's formulier niet verschijnen. Na sluiten wordt de nieuwe keuze direct toegepast (`npa` voor volgende advertenties; de SDK leest ook de nieuwe TCF-string).
+Controle op een toestel: het Xcode-log toont `AdMob requestConfiguration: maxAdContentRating=G, tagForChildDirectedTreatment=1, …`.
 
 ## Frequentie (build 2, `data/ads.json`)
 

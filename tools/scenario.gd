@@ -841,12 +841,6 @@ func s_settings_links() -> void:
 	print("whatsapp: ", Platform.last_opened_url.left(90))
 
 
-func s_att_prompt() -> void:
-	main.ui.get_children().filter(func(c): return c is AttPrompt)[0].open()
-	await wait(0.6)
-	await shot("att_prompt")
-
-
 func s_level_trial() -> void:
 	# Rewarded "play this level once": the first locked level after the free ones.
 	SaveData.section("unlocks").entitlements = {}
@@ -883,11 +877,10 @@ func s_style_trial() -> void:
 	print("design now=", SaveData.get_setting("design"), " picker open=", main.theme_picker.visible)
 
 
-func s_consent_after_splash() -> void:
-	# Fresh install: the consent flow must run right after the (skipped) splash.
+func s_ads_after_splash() -> void:
+	# Ads start right after the (skipped) splash, without any prompt.
 	await wait(1.0)
-	var st := SaveData.section("ads")
-	print("after splash: ads_started=", Platform.ads_started, " consent_done=", st.get("consent_done"), " runs=", SaveData.mode_stats("score").played)
+	print("after splash: ads_started=", Platform.ads_started, " runs=", SaveData.mode_stats("score").played)
 
 
 ## Simulated finger drag that starts on top of a button inside a scroll area.

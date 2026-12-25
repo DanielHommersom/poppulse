@@ -12,17 +12,37 @@ func test_backend() -> void:
 	eq(str(ProjectSettings.get_setting("admob/general/ios/app_id", "")), "ca-app-pub-3366446717708247~4912469721", "iOS app id configured for the plugin")
 
 
-func test_consent_button_visibility() -> void:
-	var st := Platform._ads_state()
+func test_ads_are_child_safe() -> void:
+	var c := AdMobAds.child_safe_configuration().convert_to_dictionary()
+	eq(c.tag_for_child_directed_treatment, 1, "child-directed")
+	eq(c.tag_for_under_age_of_consent, 1, "under the age of consent")
+	eq(c.max_ad_content_rating, "G", "only ads for all ages")
+	eq(AdMobAds.new(GameMode.load_config("res://data/ads.json"))._request().extras.get("npa"), "1", "never personalised")
+
+
+func test_no_tracking_in_export() -> void:
+	check(not Engine.has_singleton("GodotxATT"), "no ATT plugin")
+	var cfg := ConfigFile.new()
+	if cfg.load("res://export_presets.cfg") != OK:
+		return
+	for s in cfg.get_sections():
+		if not s.ends_with(".options"):
+			continue
+		check(not "NSUserTrackingUsageDescription" in str(cfg.get_value(s, "application/additional_plist_content", "")), "%s: no tracking text" % s)
+		check(not bool(cfg.get_value(s, "plugins/GodotxATT", false)), "%s: ATT plugin off" % s)
+		for k in cfg.get_section_keys(s):
+			if k == "privacy/tracking_enabled" or k.ends_with("/used_for_tracking"):
+				check(not bool(cfg.get_value(s, k)), "%s %s is off" % [s, k])
+
+
+func test_old_consent_is_forgotten() -> void:
+	var st := SaveData.section("ads")
 	var saved := st.duplicate()
-	st.consent_done = false
-	check(not Platform.ad_privacy_options_available(), "hidden before the consent flow ran")
-	st.consent_done = true
-	eq(Platform.ad_privacy_options_available(), OS.is_debug_build() and not Platform.ads_disabled(), "mock: shown in debug after consent")
-	st.consent = "denied"
-	st.att = "authorized"
-	await Platform.show_ad_privacy_options()
-	check(not bool(st.personalized), "denied consent -> non-personalised")
+	st.merge({"consent_done": true, "consent": "obtained", "att": "authorized", "personalized": true, "interstitials_shown": 3}, true)
+	Platform._forget_old_consent()
+	for key in ["consent_done", "consent", "att", "personalized"]:
+		check(not st.has(key), "%s removed" % key)
+	eq(int(st.interstitials_shown), 3, "other ad state kept")
 	st.clear()
 	st.merge(saved)
 

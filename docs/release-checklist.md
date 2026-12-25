@@ -8,32 +8,32 @@
 - [ ] Merkcheck van de naam (zie `docs/store-assets.md`).
 
 ## App Privacy-labels (ASC ▸ App Privacy)
-Moet overeenkomen met de daadwerkelijk ingebouwde SDK's (AdMob + UMP, RevenueCat). Voortgang, records en achievements blijven op het toestel en tellen niet als "verzameld":
+Moet overeenkomen met de daadwerkelijk ingebouwde SDK's (AdMob, RevenueCat). Voortgang, records en achievements blijven op het toestel en tellen niet als "verzameld":
 
 | Datatype (Apple) | Bron | Doeleinden | Gekoppeld | Tracking |
 |---|---|---|---|---|
-| Location ▸ Coarse Location | AdMob (IP) | Third-Party Advertising, Analytics | nee | **ja** |
-| Identifiers ▸ Device ID | AdMob (IDFA na ATT) | Third-Party Advertising, Analytics | nee | **ja** |
+| Location ▸ Coarse Location | AdMob (IP) | Third-Party Advertising, Analytics | nee | nee |
+| Identifiers ▸ Device ID | AdMob (geen IDFA) | Third-Party Advertising, Analytics | nee | nee |
 | Purchases ▸ Purchase History | RevenueCat | App Functionality, Analytics | nee | nee |
-| Usage Data ▸ Product Interaction | AdMob | Third-Party Advertising, Analytics | nee | **ja** |
-| Usage Data ▸ Advertising Data | AdMob | Third-Party Advertising, Analytics | nee | **ja** |
+| Usage Data ▸ Product Interaction | AdMob | Third-Party Advertising, Analytics | nee | nee |
+| Usage Data ▸ Advertising Data | AdMob | Third-Party Advertising, Analytics | nee | nee |
 | Diagnostics ▸ Crash Data | AdMob | App Functionality, Analytics | nee | nee |
 | Diagnostics ▸ Performance Data | AdMob ("user-associated" volgens Google) | Analytics, Third-Party Advertising | **ja** | nee |
 | Contact info, precieze locatie, User ID, contacten, foto's, user content | – | **niet verzameld** | – | – |
 
-Bronnen: Google *Data disclosure* (developers.google.com/admob/ios/privacy/data-disclosure) en RevenueCat *Apple App Privacy* (anonieme app-user-id's → alleen Purchases, niet gekoppeld). Leeftijd: **13+** via *Override to Higher Age Rating* (AdMob max. inhoud T).
+Bronnen: Google *Data disclosure* (developers.google.com/admob/ios/privacy/data-disclosure) en RevenueCat *Apple App Privacy* (anonieme app-user-id's → alleen Purchases, niet gekoppeld). Leeftijd: **4+**. Geen enkel datatype wordt voor tracking gebruikt. Pas de labels in ASC aan op het moment dat 1.1.1 live gaat; 1.1 trackt nog wel.
 
 - [ ] Labels ingevuld zoals hierboven; bij een nieuwe SDK deze tabel en `ios/PrivacyInfo.xcprivacy` bijwerken.
 
 ## Privacy manifest
-- [ ] Export bevat `PrivacyInfo.xcprivacy` (Godot genereert hem uit de preset: `privacy/tracking_enabled`, `privacy/tracking_domains`, `privacy/*_access_reasons`). Vergelijk met `ios/PrivacyInfo.xcprivacy` en vervang hem in Xcode als iets ontbreekt.
+- [ ] Export bevat `PrivacyInfo.xcprivacy` (Godot genereert hem uit de preset: `privacy/tracking_enabled` = uit, `privacy/*_access_reasons`). Vergelijk met `ios/PrivacyInfo.xcprivacy` en vervang hem in Xcode als iets ontbreekt.
 - [ ] Google Mobile Ads / UMP-frameworks hebben hun eigen manifest (ingebouwd sinds GMA 11).
 - [ ] Xcode ▸ Product ▸ Archive ▸ *Generate Privacy Report* doorlopen: geen waarschuwingen.
 
 ## Leeftijd & categorie
-- [ ] Leeftijdsclassificatie-vragenlijst: geen geweld/gokken/etc.; *Unrestricted Web Access* nee; *Contests* nee → daarna *Override to Higher Age Rating* ▸ **13+** (AdMob-advertenties tot T, gepersonaliseerde ads + ATT).
+- [ ] Leeftijdsclassificatie-vragenlijst: geen geweld/gokken/etc.; *Unrestricted Web Access* nee; *Contests* nee; *Advertising* ja → **4+**, zonder override.
 - [ ] **Niet** in de Kids-categorie indienen; primaire categorie Games ▸ Casual, secundair Games ▸ Puzzle.
-- [ ] AdMob: *tag for child-directed treatment* uit; maximum ad content rating **T** (teen).
+- [ ] AdMob: de app markeert alles als kindgericht, max. **G** (`docs/ads.md`); in AdMob staat Pop Pulse op PG of lager.
 
 ## Aankopen (RevenueCat)
 
@@ -44,9 +44,9 @@ Bronnen: Google *Data disclosure* (developers.google.com/admob/ios/privacy/data-
 
 ## Advertenties & tracking
 - [ ] Echte AdMob app-id in `GADApplicationIdentifier` en echte unit-id's in `data/ads.json` (`release`).
-- [ ] `NSUserTrackingUsageDescription` aanwezig (preset) en begrijpelijk.
-- [ ] UMP-berichten gepubliceerd in AdMob ▸ Privacy & messaging (GDPR + US states). IDFA explainer **niet** publiceren: wij tonen ATT zelf ná consent.
-- [ ] Getest: EER-toestel → consent-formulier direct na de splash → uitleg → ATT → ads; weigeren → niet-gepersonaliseerd.
+- [ ] `NSUserTrackingUsageDescription` **afwezig** in de Info.plist.
+- [ ] Privacybeleid en supportpagina uit `docs/` gepubliceerd in `danielhommersom.github.io` ▸ `poppulse/`.
+- [ ] Getest op een toestel: na de splash geen vraag over tracking of toestemming; advertenties laden; log toont `tagForChildDirectedTreatment=1`.
 
 ## In-app aankopen
 - [ ] Alle producten uit `docs/storekit.md` *Ready to Submit*, met review-screenshot.

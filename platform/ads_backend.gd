@@ -8,12 +8,12 @@ signal rewarded_finished(placement: String, completed: bool)
 signal interstitial_closed(placement: String)
 
 
-func initialize(_personalized: bool) -> void:
+func initialize() -> void:
 	pass
 
 
-## Consent changed in Settings: later ad requests use the new choice.
-func set_personalized(_personalized: bool) -> void:
+## Forget a consent answer given in an older version (≤ 1.1).
+func reset_consent() -> void:
 	pass
 
 

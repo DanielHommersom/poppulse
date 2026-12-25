@@ -43,8 +43,6 @@ func _on_open() -> void:
 	add_section("SPREAD THE WORD")
 	_link_row("share", "Tell a friend", Platform.tell_a_friend, "WhatsApp")
 	add_section("PRIVACY & LEGAL")
-	if Platform.ad_privacy_options_available():
-		add_button("CHANGE AD CONSENT", Color(1, 1, 1, 0.75), Platform.show_ad_privacy_options)
 	_link_row("lock", "Privacy Policy", func() -> void: Platform.open_url(AppInfo.PRIVACY_URL))
 	_link_row("doc", "Terms of Use", func() -> void: Platform.open_url(AppInfo.TERMS_URL))
 	body.add_child(UiStyle.label("%s %s · Digital Diamonds" % [AppInfo.NAME, ProjectSettings.get_setting("application/config/version", "1.0")], 20, UiStyle.DIM_TEXT))

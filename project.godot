@@ -51,7 +51,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/godotx_att/plugin.cfg", "res://addons/godotx_revenue_cat/plugin.cfg", "res://addons/poppulse_native/plugin.cfg")
+enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/godotx_revenue_cat/plugin.cfg", "res://addons/poppulse_native/plugin.cfg")
 
 [input_devices]
 
