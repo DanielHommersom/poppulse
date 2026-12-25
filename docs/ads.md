@@ -15,6 +15,8 @@ Alles zit achter `Platform` (`autoload/platform.gd`): `can_show_rewarded`, `show
 
 `data/ads.json` → `units.<os>.<rewarded|interstitial>.test|release`. Debug-builds gebruiken altijd Googles test-units; release-builds de echte (iOS: rewarded `…/3435736524`, interstitial `…/9123177472`).
 
+Elke rewarded-knop heeft een eigen unit (`rewarded.placements`), allemaal van het type **Rewarded** in AdMob: `continue` `…/9050703824`, `daily_retry` `…/2012175262`, `level_trial` `…/4063944337`, `style_trial` `…/2207937186`. De oude units "Rewarded - …" (`…/6999653961`, `…/2619369913`, `…/1747327283`, `…/3713968896`) waren per ongeluk als Interstitial aangemaakt; versies t/m 1.1 (build 6) gebruiken ze nog, dus pas verwijderen als die versies uit gebruik zijn.
+
 ## Volgorde bij de eerste keer
 
 1. Direct na de splashscreens bij de **eerste start** (zoals NeonSolitaire), vóórdat er een advertentie geladen wordt. Zo ziet ook een App Store-reviewer de tracking-vraag meteen.

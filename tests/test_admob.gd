@@ -48,3 +48,6 @@ func test_release_config_has_unit_per_button() -> void:
 		check(u.begins_with("ca-app-pub-3366446717708247/") and u != "ca-app-pub-3366446717708247/3435736524", "%s has its own unit" % p)
 		seen[u] = true
 	eq(seen.size(), 4, "four different rewarded units")
+	# Created as Interstitial in AdMob by mistake; RewardedAdLoader needs Rewarded units.
+	for old in ["6999653961", "2619369913", "1747327283", "3713968896"]:
+		check(not seen.has("ca-app-pub-3366446717708247/" + old), "%s is an interstitial unit" % old)
